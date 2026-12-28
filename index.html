@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/TheFavicon.png">
+    <title>The Wooden Bowl: Patras</title>
+  </head>
+  <body>
+    <main>
+      <canvas id="view" aria-label="Hermias's house in Patras, seen from above"></canvas>
+      <div id="actions" role="group" aria-label="What you can do"></div>
+      <p id="help"></p>
+      <button id="sound" type="button" aria-pressed="true">Sound on</button>
+      <section id="title" class="screen">
+        <article class="card">
+          <p class="typed number">1871.14</p>
+          <p class="typed">Bowl, wood.</p>
+          <p class="typed">Found in a wall.</p>
+          <p class="typed">D. Beattie.</p>
+        </article>
+        <div class="words">
+          <h1>The Wooden Bowl</h1>
+          <p>Patras, 303. Evening.</p>
+          <button id="begin" type="button">Begin</button>
+          <p class="small">
+            Walk with the arrow keys or WASD, or tap where you want to go. Hold Shift to hurry. The
+            things you can do appear below the house.
+          </p>
+        </div>
+      </section>
+      <section id="ending" class="screen" hidden>
+        <article class="card">
+          <p class="typed number">1871.14</p>
+          <p class="typed">Bowl, wood.</p>
+          <p class="typed">Found in a wall.</p>
+          <p class="typed">D. Beattie.</p>
+          <p class="entry"><span>Before that:</span> <span id="entry"></span></p>
+        </article>
+        <div class="words">
+          <h2>What survived</h2>
+          <p id="survived"></p>
+          <button id="again" type="button">Another evening</button>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

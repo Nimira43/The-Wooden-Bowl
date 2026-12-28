@@ -1,0 +1,168 @@
+/* Cardo is the one font of the game. The typewriter face is only ever used
+   for things that were really typed: .typed on a museum card. */
+:root {
+  color-scheme: dark;
+  --night: #17242b;
+  --plaster: #efe3c8;
+  --clay: #b4573a;
+  --ink: #221c18;
+  --card: #e9dfc6;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--plaster);
+  font:
+    19px/1.45 Cardo,
+    Georgia,
+    serif;
+}
+main {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto auto;
+  gap: 10px;
+  max-width: 1120px;
+  min-height: 100vh;
+  align-content: center;
+  margin: auto;
+  padding: 12px;
+}
+canvas {
+  display: block;
+  width: 100%;
+  border-radius: 4px;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+button {
+  min-height: 46px;
+  padding: 6px 18px;
+  border: 1px solid var(--plaster);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--plaster);
+  font: inherit;
+  cursor: pointer;
+}
+button:hover {
+  background: #ffffff18;
+}
+button:focus-visible {
+  outline: 3px solid #e0a24a;
+  outline-offset: 2px;
+}
+#actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+}
+#actions kbd {
+  margin-right: 10px;
+  padding: 0 7px;
+  border-radius: 2px;
+  background: var(--plaster);
+  color: var(--ink);
+  font:
+    700 15px/1.5 Cardo,
+    serif;
+}
+#help {
+  margin: 0;
+  min-height: 1.45em;
+  text-align: center;
+  color: #b9b5a4;
+}
+#sound {
+  justify-self: center;
+  min-height: 44px;
+  padding: 2px 14px;
+  border-color: transparent;
+  color: #b9b5a4;
+  font-size: 16px;
+}
+.screen {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(24px, 6vw, 72px);
+  align-items: center;
+  padding: clamp(20px, 5vw, 64px);
+  background: var(--night);
+}
+.screen[hidden] {
+  display: none;
+}
+.card {
+  padding: clamp(22px, 4vw, 44px);
+  border-top: 2px solid #b9534466;
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(transparent 0 43px, #5f7f8f4d 43px 44px) 0 66px,
+    var(--card);
+  color: var(--ink);
+  box-shadow: 0 18px 40px #0008;
+  rotate: -1.2deg;
+}
+.card p {
+  margin: 0;
+  font-size: 24px;
+  line-height: 44px;
+}
+.card .typed {
+  font-family: 'Special Elite', 'Courier New', monospace;
+}
+.card .number {
+  font-size: 20px;
+  text-align: right;
+}
+.card .entry {
+  margin-top: 44px;
+  font-style: italic;
+}
+.words h1,
+.words h2 {
+  margin: 0 0 8px;
+  font-size: clamp(34px, 5vw, 54px);
+  font-weight: 400;
+  line-height: 1.05;
+}
+.words p {
+  margin: 0 0 22px;
+}
+.words button {
+  background: var(--clay);
+  border-color: var(--clay);
+  color: #fff;
+}
+.words .small {
+  margin: 22px 0 0;
+  font-size: 17px;
+  color: #b9b5a4;
+}
+@media (max-width: 720px) {
+  main {
+    align-content: start;
+  }
+  #actions {
+    align-content: start;
+    min-height: 176px;
+  }
+  .screen {
+    position: fixed;
+    overflow-y: auto;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+  }
+  .card p {
+    font-size: 20px;
+  }
+}
