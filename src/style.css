@@ -26,7 +26,8 @@ main {
   display: grid;
   grid-template-rows: auto auto auto;
   gap: 10px;
-  max-width: 1120px;
+  /* Never wider than the window's height allows, so the buttons stay in sight */
+  max-width: min(1120px, calc((100dvh - 172px) * 1.6));
   min-height: 100vh;
   align-content: center;
   margin: auto;
@@ -87,51 +88,55 @@ button:focus-visible {
   color: #b9b5a4;
   font-size: 16px;
 }
+.strong {
+  background: var(--clay);
+  border-color: var(--clay);
+  color: #fff;
+}
+.strong:hover {
+  background: #c5654a;
+}
+
+/* Cat's half of the game: daylight, painted steel and card. */
 .screen {
-  position: absolute;
+  position: fixed;
   inset: 0;
   z-index: 2;
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: clamp(24px, 6vw, 72px);
-  align-items: center;
-  padding: clamp(20px, 5vw, 64px);
-  background: var(--night);
+  overflow-y: auto;
+  padding: clamp(16px, 4vw, 48px);
+  background: #c9cfc2;
+  color: var(--ink);
 }
 .screen[hidden] {
   display: none;
 }
-.card {
-  padding: clamp(22px, 4vw, 44px);
-  border-top: 2px solid #b9534466;
-  border-radius: 3px;
-  background:
-    repeating-linear-gradient(transparent 0 43px, #5f7f8f4d 43px 44px) 0 66px,
-    var(--card);
+.screen button {
+  border-color: var(--ink);
   color: var(--ink);
-  box-shadow: 0 18px 40px #0008;
-  rotate: -1.2deg;
 }
-.card p {
-  margin: 0;
-  font-size: 24px;
-  line-height: 44px;
+.screen button.strong {
+  border-color: var(--clay);
+  color: #fff;
 }
-.card .typed {
-  font-family: 'Special Elite', 'Courier New', monospace;
+.screen button:not(.strong):hover,
+.screen button[aria-pressed='true'] {
+  background: #221c181f;
 }
-.card .number {
-  font-size: 20px;
-  text-align: right;
+.screen button:focus-visible {
+  outline-color: #1f5d74;
 }
-.card .entry {
-  margin-top: 44px;
-  font-style: italic;
+#title {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(24px, 6vw, 72px);
+  align-items: center;
 }
-.words h1,
-.words h2 {
+#title[hidden] {
+  display: none;
+}
+.words h1 {
   margin: 0 0 8px;
-  font-size: clamp(34px, 5vw, 54px);
+  font-size: clamp(38px, 5.4vw, 60px);
   font-weight: 400;
   line-height: 1.05;
 }
@@ -139,14 +144,187 @@ button:focus-visible {
   margin: 0 0 22px;
 }
 .words button {
-  background: var(--clay);
-  border-color: var(--clay);
-  color: #fff;
+  margin: 0 8px 8px 0;
 }
 .words .small {
-  margin: 22px 0 0;
+  max-width: 44ch;
+  margin: 18px 0 0;
   font-size: 17px;
-  color: #b9b5a4;
+  color: #4d4b41;
+}
+#desk {
+  display: grid;
+  grid-template-rows: minmax(0, auto) auto auto;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(16px, 3vh, 30px);
+}
+#desk[hidden] {
+  display: none;
+}
+.on-desk {
+  display: grid;
+  width: min(100%, 980px);
+  justify-items: center;
+  align-items: center;
+  gap: clamp(18px, 4vw, 48px);
+}
+.on-desk.pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.on-desk > * {
+  width: 100%;
+  max-width: 460px;
+}
+.says {
+  max-width: 34em;
+  margin: 0;
+  font-size: clamp(20px, 2.2vw, 25px);
+  line-height: 1.4;
+  text-align: center;
+}
+.does {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+}
+.place {
+  margin: 0;
+}
+.place svg {
+  display: block;
+  width: 100%;
+  border-radius: 3px;
+}
+.scrawl {
+  display: block;
+  width: 100%;
+}
+.card {
+  padding: clamp(18px, 3vw, 34px);
+  border-top: 2px solid #b9534466;
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(transparent 0 39px, #5f7f8f4d 39px 40px) 0 58px,
+    var(--card);
+  color: var(--ink);
+  box-shadow: 0 10px 24px #0004;
+  rotate: -1deg;
+  min-height: 236px;
+}
+.card p {
+  margin: 0;
+  font-size: 22px;
+  line-height: 40px;
+}
+.typed {
+  font-family: 'Special Elite', 'Courier New', monospace;
+}
+.card .number {
+  width: 110px;
+  margin-left: auto;
+  text-align: right;
+  font-size: 19px;
+}
+.card .entry {
+  margin-top: 20px;
+  font-style: italic;
+}
+.pencil {
+  width: 190px;
+  margin: 118px 0 0 auto;
+}
+.note {
+  padding: 26px 28px;
+  background: #e6c86a;
+  box-shadow: 0 8px 18px #0003;
+  rotate: 1.6deg;
+}
+.reading {
+  margin: 14px 0 0;
+}
+.notebook {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 26px;
+  max-width: 660px !important;
+  padding: 26px 30px;
+  background: linear-gradient(90deg, #ddd2b6 0 176px, #c9bd9d 176px 179px, #ebe2cb 179px);
+  box-shadow: 0 10px 24px #0004;
+}
+.notebook .reading {
+  margin: 0;
+}
+.notebook .reading p {
+  margin: 0 0 14px;
+}
+.notebook b {
+  font-size: 32px;
+  font-weight: 400;
+  letter-spacing: 4px;
+}
+.letter {
+  padding: 26px 30px;
+  background: #f1ecdf;
+  box-shadow: 0 10px 24px #0004;
+  font-size: 17px;
+  rotate: 0.6deg;
+}
+.letter p {
+  margin: 0 0 14px;
+}
+.letter p:first-child {
+  text-align: right;
+}
+.leaf {
+  display: block;
+  padding: 14px;
+  background: #f6f1e4;
+  box-shadow: 0 10px 24px #0004;
+  filter: sepia(0.55);
+  max-height: 56vh;
+}
+.boxes {
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  gap: 6px;
+  border-bottom: 10px solid #7d887c;
+}
+.boxes span {
+  width: 92px;
+  height: 230px;
+  padding-top: 40px;
+  border-radius: 3px 3px 0 0;
+  background: #3d4a45;
+  color: var(--card);
+  font-size: 21px;
+  text-align: center;
+}
+.boxes span:nth-child(even) {
+  background: #4a4038;
+}
+.boxes .open {
+  translate: 0 -14px;
+}
+#fade {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  background: #0d1418;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s;
+}
+#fade.dark {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  #fade {
+    transition: none;
+  }
 }
 @media (max-width: 720px) {
   main {
@@ -156,13 +334,33 @@ button:focus-visible {
     align-content: start;
     min-height: 176px;
   }
-  .screen {
-    position: fixed;
-    overflow-y: auto;
+  #title,
+  .on-desk.pair {
     grid-template-columns: minmax(0, 1fr);
-    align-content: center;
+  }
+  .on-desk > * {
+    max-width: 340px;
+  }
+  .card {
+    min-height: 0;
   }
   .card p {
-    font-size: 20px;
+    font-size: 19px;
+  }
+  .pencil {
+    margin-top: 80px;
+  }
+  .notebook {
+    grid-template-columns: minmax(0, 1fr);
+    background: #ebe2cb;
+  }
+  .notebook > div:first-child {
+    display: none;
+  }
+  .boxes span {
+    height: 170px;
+  }
+  .leaf {
+    max-height: 44vh;
   }
 }

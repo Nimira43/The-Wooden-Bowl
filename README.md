@@ -1,5 +1,8 @@
 # The Wooden Bowl: first prototype
 
+Cat's desk in Pittenhaven, then Hermias's house in Patras, then the first line
+of the card. "Go straight to Patras" on the title screen skips the desk.
+
 Hermias's house in Patras, 303. One evening, one bowl, officials at the door.
 It exists to answer one question: is it tense to act normally while somebody
 looks at you, with nothing to tell you how you are doing?
@@ -25,7 +28,8 @@ file to `dist/index.html`.
 - `src/game.js`: all the rules, with no browser code, so tests can play whole evenings
 - `src/geometry.js`, `src/person.js`: walls, sight lines, route finding, walking
 - `src/draw.js`, `src/sound.js`: drawing and sound, both made in code
-- `src/ending.js`: what goes on the card
+- `src/desk.js`: every scene at Cat's desk, as plain data
+- `src/pictures.js`: shelf objects, handwriting and the old leaf, all drawn in code
 - `test/game.test.js`: fifteen tests, mostly full playthroughs
 
 ## House rules

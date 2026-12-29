@@ -153,17 +153,6 @@ const drawPerson = (c, p, g) => {
     box(c, { x: 112, y: 96, w: 74, h: 34 }, '#4d7f8a', 12)
     return
   }
-  if (p.gaze.length) {
-    // Where they are looking, only while something has caught their eye
-    const beam = c.createRadialGradient(p.x, p.y, 10, p.x, p.y, 105)
-    beam.addColorStop(0, 'rgba(255,240,200,0.42)')
-    beam.addColorStop(1, 'rgba(255,240,200,0)')
-    c.fillStyle = beam
-    c.beginPath()
-    c.moveTo(p.x, p.y)
-    c.arc(p.x, p.y, 105, p.dir - 0.26, p.dir + 0.26)
-    c.fill()
-  }
   const swing = p.moving ? Math.sin(p.stride / 9) : 0
   c.save()
   c.translate(p.x, p.y)

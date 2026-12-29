@@ -1,12 +1,14 @@
 import '@fontsource/cardo/latin-400.css'
 import '@fontsource/cardo/latin-400-italic.css'
 import '@fontsource/cardo/latin-700.css'
+import '@fontsource/cardo/greek-400.css'
 import '@fontsource/special-elite/latin-400.css'
 import './style.css'
 import { createGame } from './game.js'
 import { createView } from './draw.js'
 import { createSound } from './sound.js'
-import { cardEntry, whatSurvived } from './ending.js'
+import { createDesk } from './desk.js'
+import { shelfPlace } from './pictures.js'
 
 const $ = (id) => document.getElementById(id)
 const view = createView($('view'))
@@ -36,23 +38,37 @@ const HELP = {
 
 const onPhase = (phase) => {
   $('help').textContent = HELP[phase] ?? ''
-  if (phase !== 'card') return
-  $('entry').textContent = cardEntry(game.outcome)
-  $('survived').textContent = whatSurvived(game.outcome)
-  $('ending').hidden = false
-  $('again').focus({ preventScroll: true })
+  if (phase === 'card') fadeTo(() => desk.comeBack(game.outcome))
 }
 
 let game = newGame()
 
-const begin = () => {
-  $('title').hidden = true
-  $('ending').hidden = true
-  sound.start()
-  game = newGame()
-  game.begin()
-  document.activeElement?.blur()
+// Both halves meet in the dark.
+const fadeTo = (change) => {
+  $('fade').classList.add('dark')
+  setTimeout(() => {
+    change()
+    $('fade').classList.remove('dark')
+  }, 750)
 }
+
+const goToPatras = () =>
+  fadeTo(() => {
+    $('title').hidden = true
+    desk.close()
+    game = newGame()
+    game.begin()
+    document.activeElement?.blur()
+  })
+
+const desk = createDesk($('desk'), {
+  onPatras: goToPatras,
+  onAgain: () =>
+    fadeTo(() => {
+      desk.close()
+      $('title').hidden = false
+    }),
+})
 
 const showActions = () => {
   const actions = game.actions()
@@ -97,8 +113,17 @@ addEventListener('keyup', (event) => held.delete(event.code))
 addEventListener('blur', () => held.clear())
 addEventListener('resize', view.resize)
 $('view').addEventListener('pointerdown', (event) => game.walkTo(view.toWorld(event)))
-$('begin').addEventListener('click', begin)
-$('again').addEventListener('click', begin)
+$('begin').addEventListener('click', () => {
+  sound.start()
+  fadeTo(() => {
+    $('title').hidden = true
+    desk.open()
+  })
+})
+$('straight').addEventListener('click', () => {
+  sound.start()
+  goToPatras()
+})
 $('sound').addEventListener('click', () => {
   const on = sound.toggle()
   $('sound').textContent = on ? 'Sound on' : 'Sound off'
@@ -116,6 +141,7 @@ const frame = (now) => {
   requestAnimationFrame(frame)
 }
 
+$('emblem').innerHTML = shelfPlace('1871.14', 'nothing', 'An empty place on a museum shelf')
 view.resize()
 document.fonts?.load('20px Cardo')
 requestAnimationFrame(frame)
