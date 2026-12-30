@@ -1,5 +1,5 @@
 // Cat's desk. Each scene is what is on the desk, what she thinks, and what she can do.
-import { leaf, scrawl, shelfPlace } from './pictures.js'
+import { leaf, leafBack, masonsMark, scrawl, shelfPlace } from './pictures.js'
 
 const card = ({ number, lines, typed = false, back = false, extra = '' }) => `
   <article class="card">
@@ -57,14 +57,6 @@ const BOXES = {
   8: 'Empty. The label is written, ready for something.',
 }
 
-export const PLACE = { patras: 'Patras.', unknown: 'Place not known.' }
-export const WHEN = { 303: 'About 303.', unknown: 'Date not known.' }
-export const WHO = {
-  zosime: 'Left by a woman called Zosime.',
-  woman: 'Left by a woman. Name not known.',
-  unknown: 'By whom, not known.',
-}
-
 // What Edith managed to spell out, which is all that Cat has to go on.
 export const edithsNotes = ({ whole, named }) => [
   'ΠΑΤΡΑΙ. Patras. It is in the atlas.',
@@ -76,40 +68,86 @@ export const edithsNotes = ({ whole, named }) => [
     : 'A woman, I think. Whoever copied this did not know what she was called.',
 ]
 
-export const createDesk = (root, { onPatras, onAgain }) => {
+// The Latin side Edith could read for herself.
+export const edithOnTheVoyage = ({ papers, named }) => [
+  `There should be five papers. ${['', 'There is one.', 'There are two.', 'There are three.', 'There are four.', 'All five are here.'][papers]}`,
+  named
+    ? 'On the back of one, in Latin: a woman called Kale, with a wooden bowl.'
+    : 'On the back of one, in Latin: a woman with a wooden bowl. They asked her name, and wrote down what she said. NEMO. Nobody.',
+  '1204. She got out by sea.',
+]
+
+// Each time Cat comes back there is something to look at and one line to write.
+const CHAPTERS = {
+  patras: {
+    title: 'Before that',
+    says: 'Edith kept a photograph of the last of the papers, her own notes, and one letter. The card has a line to spare.',
+    items: (o) => [
+      ['The last paper', () => leaf(o)],
+      ["Edith's notes", () => page(...edithsNotes(o))],
+      ['The letter', () => LETTER],
+    ],
+    asks: [
+      ['Where was it?', ['Patras.', 'Place not known.']],
+      ['When?', ['About 303.', 'Date not known.']],
+      [
+        'Who had it?',
+        [
+          'Left by a woman called Zosime.',
+          'Left by a woman. Name not known.',
+          'By whom, not known.',
+        ],
+      ],
+    ],
+    then: 'afterPatras',
+  },
+  kale: {
+    title: 'Brought from',
+    says: 'The back of one of the papers, in another hand.',
+    items: (o) => [
+      ['The back of the paper', () => leafBack(o)],
+      ["Edith's notes", () => page(...edithOnTheVoyage(o))],
+    ],
+    asks: [
+      ['Where from?', ['Constantinople, 1204.', 'Place not known.']],
+      ['Where to?', ['By sea to Amalfi.', 'By sea to Venice.', 'By sea. Port not known.']],
+      [
+        'Who brought it?',
+        [
+          'Carried by a woman called Kale.',
+          'Carried by a woman who said she was nobody.',
+          'By whom, not known.',
+        ],
+      ],
+    ],
+    then: 'afterKale',
+  },
+}
+
+export const createDesk = (root, { onPatras, onKale, onAgain }) => {
   let outcome = null
+  let chapter = null
   let opened = new Set()
-  let looking = 'leaf'
-  let entry = {}
+  let looking = 0
+  let asking = 0
+  let words = []
+  let written = {} // finished lines, by chapter
 
-  const evidence = () =>
-    ({
-      leaf: () => leaf(outcome),
-      notes: () => page('The last leaf.', ...edithsNotes(outcome)),
-      letter: () => LETTER,
-    })[looking]()
-
-  const look = (what, label) => ({
-    label,
-    pressed: looking === what,
-    go: () => {
-      looking = what
-      return 'evidence'
-    },
-  })
-  const write = (field, choices, next) =>
-    Object.entries(choices).map(([key, label]) => ({
-      label,
-      go: () => {
-        entry[field] = label
-        return next
-      },
-    }))
-  const written = () => {
-    const words = [entry.place, entry.when, entry.who].filter(Boolean).join(' ')
-    return `<p class="entry"><span>Before that:</span> ${words || '…'}</p>`
+  const evidence = () => {
+    const items = chapter.items(outcome)
+    return items[Math.min(looking, items.length - 1)][1]()
   }
-  const cardSoFar = () => card({ ...TYPED, extra: written() })
+  const entryLine = (title, text) => `<p class="entry"><span>${title}:</span> ${text || '…'}</p>`
+  const cardSoFar = () =>
+    card({
+      ...TYPED,
+      extra: Object.values(CHAPTERS)
+        .filter((c) => written[c.title] || c === chapter)
+        .map((c) =>
+          entryLine(c.title, c === chapter && words.length ? words.join(' ') : written[c.title]),
+        )
+        .join(''),
+    })
 
   const SCENES = {
     arrive: () => ({
@@ -182,7 +220,7 @@ export const createDesk = (root, { onPatras, onAgain }) => {
       desk: [
         page(
           'E. Rennie. A history of the bowl, begun at the beginning.',
-          'It came out of a wall with some leaves of Greek. I have no Greek. But I can spell, and on the last leaf is a word I know from the atlas.',
+          'It came out of a wall with some papers in Greek. I have no Greek. But I can spell, and on the last one is a word I know from the atlas.',
           '<b>ΠΑΤΡΑΙ</b>',
           'Patras. So I shall begin there.',
         ),
@@ -192,47 +230,83 @@ export const createDesk = (root, { onPatras, onAgain }) => {
     }),
     evidence: () => ({
       desk: [evidence(), cardSoFar()],
-      says: 'Edith kept a photograph of the last leaf, her own notes, and one letter. The card has a line to spare.',
+      says: chapter.says,
       does: [
-        look('leaf', 'The last leaf'),
-        look('notes', "Edith's notes"),
-        look('letter', 'The letter'),
-        { label: 'Write on the card', strong: true, go: 'place' },
+        ...chapter.items(outcome).map(([name], i) => ({
+          label: name,
+          pressed: looking === i,
+          go: () => {
+            looking = i
+            return 'evidence'
+          },
+        })),
+        { label: 'Write on the card', strong: true, go: 'write' },
       ],
     }),
-    place: () => ({
-      desk: [evidence(), cardSoFar()],
-      says: 'Where was it?',
-      does: write('place', PLACE, 'when'),
-    }),
-    when: () => ({
-      desk: [evidence(), cardSoFar()],
-      says: 'When?',
-      does: write('when', WHEN, 'who'),
-    }),
-    who: () => ({
-      desk: [evidence(), cardSoFar()],
-      says: 'Who had it?',
-      does: write('who', WHO, 'defend'),
-    }),
+    write: () => {
+      const [question, choices] = chapter.asks[asking]
+      return {
+        desk: [evidence(), cardSoFar()],
+        says: question,
+        does: choices.map((text) => ({
+          label: text,
+          go: () => {
+            words.push(text)
+            asking += 1
+            return asking < chapter.asks.length ? 'write' : 'defend'
+          },
+        })),
+      }
+    },
     defend: () => ({
       desk: [evidence(), cardSoFar()],
       says: 'Could she defend that, if somebody asked?',
       does: [
-        { label: 'Yes. Leave it.', go: 'end' },
+        {
+          label: 'Yes. Leave it.',
+          go: () => {
+            written[chapter.title] = words.join(' ')
+            return chapter.then
+          },
+        },
         {
           label: 'Rub it out',
           go: () => {
-            entry = {}
+            words = []
+            asking = 0
             return 'evidence'
           },
         },
       ],
     }),
-    end: () => ({
+    afterPatras: () => ({
       desk: [shelfPlace('1871.14', 'nothing', 'An empty place on the shelf'), cardSoFar()],
       says: 'She puts the tongs back where they belong. Underneath, there is a ring in the dust. She stands the card beside it. She does not write “missing”.',
-      does: [{ label: 'Play again', go: onAgain }],
+      does: [{ label: 'Turn the page', go: 'voyage' }],
+    }),
+    voyage: () => ({
+      desk: [
+        page(
+          'Zosime’s roll wore out, so Hermias’s daughter copied it on to five new sheets. Those are the papers.',
+          'They went to Constantinople with the bowl, and stayed there for eight hundred and fifty years. On the back of one is a date.',
+          '<b>MCCIIII</b>',
+          '1204. I know what happened there in that year.',
+        ),
+      ],
+      says: 'The page is stained, as if she had put a cup of tea down on it.',
+      does: [{ label: 'Go there', go: onKale }],
+    }),
+    afterKale: () => ({
+      desk: [
+        page(
+          'I do not know who took it from Italy, or why it came north. I should like to have met them.',
+          'It was found in a wall. Somebody put it there. He left this on the stone.',
+          masonsMark(),
+        ),
+        cardSoFar(),
+      ],
+      says: 'Two lines. Cat has not looked at the clock for an hour.',
+      does: [{ label: 'That is as far as it goes for now', go: onAgain }],
     }),
   }
 
@@ -266,20 +340,26 @@ export const createDesk = (root, { onPatras, onAgain }) => {
     if (button) press(Number(button.dataset.i))
   })
 
+  const start = (scene) => {
+    looking = 0
+    asking = 0
+    words = []
+    root.hidden = false
+    show(scene)
+  }
+
   return {
     open: () => {
       opened = new Set()
-      entry = {}
-      looking = 'leaf'
-      root.hidden = false
-      show('arrive')
+      written = {}
+      chapter = null
+      start('arrive')
     },
-    comeBack: (result) => {
+    comeBack: (which, result) => {
       outcome = result
-      entry = {}
-      looking = 'leaf'
-      root.hidden = false
-      show('evidence')
+      chapter = CHAPTERS[which]
+      delete written[chapter.title]
+      start('evidence')
     },
     close: () => {
       root.hidden = true

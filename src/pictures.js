@@ -80,7 +80,7 @@ export const leaf = ({ whole, named, found }) => {
     .filter((y) => y > top)
     .map((y, i) => line(y, 250 - (i % 3) * 18))
   return `
-  <svg class="leaf" viewBox="0 0 360 420" role="img" aria-label="A leaf of old parchment, written in Greek${whole < 1 ? ', with its upper part gone' : ''}">
+  <svg class="leaf" viewBox="0 0 360 420" role="img" aria-label="A page of old parchment, written in Greek${whole < 1 ? ', with its upper part gone' : ''}">
     <clipPath id="edge"><path d="${edge}"/></clipPath>
     <path d="${edge}" fill="#0003" transform="translate(5 7)"/>
     <g clip-path="url(#edge)">
@@ -93,3 +93,34 @@ export const leaf = ({ whole, named, found }) => {
     ${whole < 1 ? `<path d="${edge.split('V')[0]}" fill="none" stroke="#2c1a10" stroke-width="9" opacity=".8"/>` : ''}
   </svg>`
 }
+
+// The back of a leaf, where a ship's notary has written in Latin.
+export const leafBack = ({ ship, named }) => {
+  const words = [
+    'DE CONSTANTINOPOLI',
+    'MCCIIII',
+    '',
+    'MVLIER NOMINE',
+    named ? 'CALE' : 'NEMO',
+    'CVM SCVTELLA LIGNEA',
+    '',
+    ship === 'amalfi' ? 'IN AMALFIAM' : 'IN VENETIAS',
+  ]
+  return `
+  <svg class="leaf" viewBox="0 0 360 420" role="img" aria-label="The back of a page, with a few lines of Latin">
+    <path d="M20 20Q180 12 340 22V400H20z" fill="#0003" transform="translate(5 7)"/>
+    <path d="M20 20Q180 12 340 22V400H20z" fill="#d6c08c"/>
+    <path d="M262 400q-14-52 26-74t52-40V400z" fill="#8b6a48" opacity=".5"/>
+    ${words
+      .map(
+        (w, i) =>
+          `<text x="42" y="${74 + i * 41}" font-family="Cardo, serif" font-size="20" letter-spacing="1" fill="#3f2a1c">${w}</text>`,
+      )
+      .join('')}
+  </svg>`
+}
+
+export const masonsMark = () => `
+  <svg class="mark" viewBox="0 0 200 170" role="img" aria-label="A drawing of a mason's mark: an arrow with a bar across it and a small hook">
+    <path d="M100 148V28M62 66l38-38 38 38M70 104h60M130 104l16-18" fill="none" stroke="#38404f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`

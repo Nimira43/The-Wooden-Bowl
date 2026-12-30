@@ -6,42 +6,45 @@ import '@fontsource/special-elite/latin-400.css'
 import './style.css'
 import { createGame } from './game.js'
 import { createView } from './draw.js'
+import { resizeCanvas } from './camera.js'
+import { createKale } from './kale/episode.js'
+import { createKaleView } from './kale/draw.js'
 import { createSound } from './sound.js'
 import { createDesk } from './desk.js'
 import { shelfPlace } from './pictures.js'
 
 const $ = (id) => document.getElementById(id)
-const view = createView($('view'))
+const canvas = $('view')
+const views = { patras: createView(canvas), kale: createKaleView(canvas) }
 const sound = createSound()
 const KEYS = { bowl: 'E', roll: 'R', chore: 'F' }
 const held = new Set()
 let shown = ''
 let showNumbers = false
 
-const newGame = () =>
-  createGame({
-    onEvent: (name, data) => {
-      sound.play(name, data)
-      if (name === 'phase') onPhase(data)
-      if (name === 'knock' && game.phase === 'evening') {
-        $('help').textContent = 'There is somebody at the door.'
-      }
-    },
-  })
-
 const HELP = {
   home: 'An ordinary evening.',
   after: 'They have gone.',
   prepare: 'They are in the street.',
   knock: 'They are at the door.',
+  church: 'The Church of the Holy Apostles, Constantinople. April 1204.',
+  alarm: '',
 }
 
-const onPhase = (phase) => {
-  $('help').textContent = HELP[phase] ?? ''
-  if (phase === 'card') fadeTo(() => desk.comeBack(game.outcome))
+let place = 'patras'
+const help = (text) => {
+  $('help').textContent = text
 }
-
-let game = newGame()
+const onEvent = (name, data) => {
+  sound.play(name, data)
+  if (name === 'knock' && game.phase === 'evening') help('There is somebody at the door.')
+  if (name === 'phase') {
+    if (HELP[data] !== undefined || place === 'patras') help(HELP[data] ?? '')
+    if (data === 'card') fadeTo(() => desk.comeBack(place, game.outcome))
+  }
+}
+const EPISODES = { patras: createGame, kale: createKale }
+let game = createGame()
 
 // Both halves meet in the dark.
 const fadeTo = (change) => {
@@ -52,17 +55,22 @@ const fadeTo = (change) => {
   }, 750)
 }
 
-const goToPatras = () =>
+const goTo = (where) => () => {
+  sound.start()
   fadeTo(() => {
     $('title').hidden = true
     desk.close()
-    game = newGame()
+    place = where
+    document.body.dataset.place = where
+    game = EPISODES[where]({ onEvent })
     game.begin()
     document.activeElement?.blur()
   })
+}
 
 const desk = createDesk($('desk'), {
-  onPatras: goToPatras,
+  onPatras: goTo('patras'),
+  onKale: goTo('kale'),
   onAgain: () =>
     fadeTo(() => {
       desk.close()
@@ -111,8 +119,9 @@ addEventListener('keydown', (event) => {
 })
 addEventListener('keyup', (event) => held.delete(event.code))
 addEventListener('blur', () => held.clear())
-addEventListener('resize', view.resize)
-$('view').addEventListener('pointerdown', (event) => game.walkTo(view.toWorld(event)))
+addEventListener('resize', () => resizeCanvas(canvas))
+new ResizeObserver(() => resizeCanvas(canvas)).observe(canvas.parentElement)
+canvas.addEventListener('pointerdown', (event) => game.walkTo(views[place].toWorld(event)))
 $('begin').addEventListener('click', () => {
   sound.start()
   fadeTo(() => {
@@ -120,10 +129,8 @@ $('begin').addEventListener('click', () => {
     desk.open()
   })
 })
-$('straight').addEventListener('click', () => {
-  sound.start()
-  goToPatras()
-})
+$('to-patras').addEventListener('click', goTo('patras'))
+$('to-kale').addEventListener('click', goTo('kale'))
 $('sound').addEventListener('click', () => {
   const on = sound.toggle()
   $('sound').textContent = on ? 'Sound on' : 'Sound off'
@@ -135,16 +142,16 @@ const frame = (now) => {
   const dt = Math.min(0.05, (now - last) / 1000)
   last = now
   game.update(dt, readInput())
-  view.draw(game)
+  views[place].draw(game)
   showActions()
   if (showNumbers) $('help').textContent = `notice ${game.notice.toFixed(0)} · ${game.phase}`
   requestAnimationFrame(frame)
 }
 
 $('emblem').innerHTML = shelfPlace('1871.14', 'nothing', 'An empty place on a museum shelf')
-view.resize()
+resizeCanvas(canvas)
 document.fonts?.load('20px Cardo')
 requestAnimationFrame(frame)
 
 // For testing from the browser console.
-if (import.meta.env.DEV) window.wooden = { state: () => game }
+if (import.meta.env.DEV) window.wooden = { state: () => game, desk }

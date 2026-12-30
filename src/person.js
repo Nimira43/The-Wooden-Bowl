@@ -17,7 +17,7 @@ export const createPerson = (id, at, extra = {}) => ({
 })
 
 export const walkTo = (p, to) => {
-  p.path = findPath(p, to)
+  p.path = (p.ground?.findPath ?? findPath)(p, to)
 }
 
 export const arrived = (p) => p.path.length === 0
@@ -58,4 +58,20 @@ export const updatePerson = (p, dt) => {
   } else if (p.lookAt && angleGap(p.dir, angleTo(p, p.lookAt)) > 0.02) {
     turn(p, angleTo(p, p.lookAt), dt, 5)
   }
+}
+
+// Walking by hand. Slides along walls instead of stopping dead.
+export const steer = (p, input, dt, keepIn = () => true) => {
+  const push = Math.hypot(input.x, input.y)
+  if (push < 0.1) return false
+  const step = (p.speed * dt) / Math.max(1, push)
+  const nx = p.x + input.x * step
+  const ny = p.y + input.y * step
+  if (keepIn(nx, p.y) && !p.ground.blocked(nx, p.y, 12)) p.x = nx
+  if (keepIn(p.x, ny) && !p.ground.blocked(p.x, ny, 12)) p.y = ny
+  p.path = []
+  p.lookAt = null
+  p.dir = Math.atan2(input.y, input.x)
+  p.stride += p.speed * dt
+  return true
 }

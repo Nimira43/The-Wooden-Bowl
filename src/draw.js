@@ -1,3 +1,4 @@
+import { aim, drawLine, toWorld } from './camera.js'
 import { FURNITURE, PLACES, SPOTS, WALLS, WORLD } from './house.js'
 
 const INK = '#1f1a17'
@@ -223,16 +224,6 @@ export const createView = (canvas) => {
   const n = night.getContext('2d')
   let camera = { x: 0, y: 0, scale: 1 }
 
-  const resize = () => {
-    const width = canvas.clientWidth
-    const narrow = width < 720
-    canvas.style.height = narrow ? `${Math.min(innerHeight * 0.6, 480)}px` : `${width * 0.625}px`
-    if (!narrow) canvas.style.maxHeight = ''
-    const ratio = Math.min(2, devicePixelRatio || 1)
-    canvas.width = width * ratio
-    canvas.height = canvas.clientHeight * ratio
-  }
-
   const lamp = (x, y, r, strength = 1) => {
     const glow = n.createRadialGradient(x / 2, y / 2, 0, x / 2, y / 2, r / 2)
     glow.addColorStop(0, `rgba(0,0,0,${strength})`)
@@ -340,39 +331,9 @@ export const createView = (canvas) => {
     }
   }
 
-  const drawLine = (p) => {
-    const { text } = p.line
-    const size = Math.max(19, 17 / camera.scale)
-    ctx.font = `${size}px Cardo, Georgia, serif`
-    const w = ctx.measureText(text).width + size * 1.1
-    const h = size * 1.6
-    const left = camera.x + 6
-    const right = camera.x + camera.w - w - 6
-    const x = Math.max(left, Math.min(right, p.x - w / 2))
-    const y = Math.max(camera.y + 6, p.y - 34 - h)
-    box(ctx, { x, y, w, h }, '#17242bee', 4)
-    ctx.fillStyle = PLASTER
-    ctx.textBaseline = 'middle'
-    ctx.fillText(text, x + size * 0.55, y + h / 2 + 1)
-  }
-
   const draw = (g) => {
-    const ratio = canvas.width / canvas.clientWidth
-    const cssW = canvas.clientWidth
-    const cssH = canvas.clientHeight
-    const scale = Math.max(cssW / WORLD.w, cssH / WORLD.h)
-    const w = cssW / scale
-    const h = cssH / scale
     const me = g.people.hermias
-    camera = {
-      scale,
-      w,
-      h,
-      x: Math.max(0, Math.min(WORLD.w - w, me.x - w / 2)),
-      y: Math.max(0, Math.min(WORLD.h - h, me.y - h / 2)),
-    }
-    const s = scale * ratio
-    ctx.setTransform(s, 0, 0, s, -camera.x * s, -camera.y * s)
+    camera = aim(ctx, WORLD, me)
     ctx.drawImage(house, 0, 0, WORLD.w, WORLD.h)
     drawFire(g)
     drawThings(g)
@@ -387,16 +348,8 @@ export const createView = (canvas) => {
       ctx.arc(me.x, me.y, 27, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - g.busy.left / g.busy.total))
       ctx.stroke()
     }
-    crowd.filter((p) => p.line).forEach(drawLine)
+    crowd.filter((p) => p.line).forEach((p) => drawLine(ctx, camera, p))
   }
 
-  const toWorld = (event) => {
-    const b = canvas.getBoundingClientRect()
-    return {
-      x: camera.x + (event.clientX - b.left) / camera.scale,
-      y: camera.y + (event.clientY - b.top) / camera.scale,
-    }
-  }
-
-  return { draw, resize, toWorld }
+  return { draw, toWorld: (event) => toWorld(canvas, camera, event) }
 }

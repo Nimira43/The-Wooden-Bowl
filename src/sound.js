@@ -84,6 +84,19 @@ export const createSound = () => {
     question: () => talk(0),
     silence: () => talk(0),
     stage: (stage) => talk([0.075, 0.035, 0][stage]),
+    bell: () =>
+      [0, 1.1, 2.2].forEach((d) => {
+        burst(330, 1.6, 0.9, 'bandpass', d)
+        burst(990, 0.9, 0.25, 'bandpass', d)
+      }),
+    shout: () => burst(620, 0.3, 0.5),
+    hooves: () =>
+      Array.from({ length: 12 }, (_, i) => i * 0.14).forEach((d) =>
+        burst(210, 0.09, 0.9, 'lowpass', d),
+      ),
+    carve: () => [0, 0.3, 0.6, 1, 1.3].forEach((d) => burst(2600, 0.2, 0.14, 'bandpass', d)),
+    sail: () => burst(500, 2.6, 0.3, 'lowpass'),
+    crowd: (level) => talk(level),
     phase: (phase) => talk(phase === 'search' ? 0.075 : 0),
   }
 

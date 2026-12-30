@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { edithsNotes } from '../src/desk.js'
+import { edithOnTheVoyage, edithsNotes } from '../src/desk.js'
 
 const read = (outcome) => edithsNotes(outcome).join(' ')
 
@@ -16,4 +16,11 @@ test('the date needs every word of the writing', () => {
 test('her name is only there if Hermias said it', () => {
   assert.match(read({ whole: 1, named: true }), /Zosime/)
   assert.doesNotMatch(read({ whole: 1, named: false }), /Zosime/)
+})
+
+test('lost papers are missed, and she is whoever she said she was', () => {
+  assert.match(edithOnTheVoyage({ papers: 5, named: true }).join(' '), /All five.*Kale/)
+  const nobody = edithOnTheVoyage({ papers: 1, named: false }).join(' ')
+  assert.match(nobody, /There is one\..*NEMO/)
+  assert.doesNotMatch(nobody, /Kale/)
 })
